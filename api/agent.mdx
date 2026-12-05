@@ -215,7 +215,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="transforms" type="Union[TransformConfig, dict]" default="None">
-  Message transforms (`TransformConfig` from `swarms.structs.transforms`, or an equivalent dict) applied to the history before each LLM call. When set, the agent sends a flattened text rendering of the transformed history instead of its structured message transcript.
+  Message transforms (`TransformConfig` from `swarms.structs.transforms`, or an equivalent dict) applied to the history before each LLM call. When set, the agent applies the transforms to its structured message transcript and sends the transformed messages, so roles and tool calls survive compression.
 </ParamField>
 
 <ParamField path="streaming_on" type="bool" default="False">
