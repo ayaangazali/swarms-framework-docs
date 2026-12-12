@@ -86,9 +86,7 @@ results = judge.run_batched(tasks: List[str]) -> List[Union[str, int]]
 
 `step()` and `run()` raise `AgentJudgeExecutionError` when evaluation fails.
 
-<Warning>
-`judge.conversation` is not cleared between calls. Each `run()` result, including each `run_batched()` result, contains every earlier task and verdict from the same judge, and later evaluations see them as context. Create a new `AgentJudge` for each independent evaluation.
-</Warning>
+Each `run()` starts from a new `judge.conversation`, so one judge can evaluate many tasks, through repeated `run()` calls or `run_batched()`. Each result, and each score with `return_score=True`, covers only its own task and verdicts, and the judge never sees an earlier task's verdict. After a call, `judge.conversation` holds the latest run.
 
 ### usage
 
