@@ -147,7 +147,7 @@ The agent uses `ThreadPoolExecutor` to generate the responses concurrently. Each
 
 When `eval=True` and you pass `answer`, `run()` checks whether `answer` appears in any response as a whole word or number. If none contains it, `run()` returns `None` and skips aggregation. Without `answer`, the check is skipped.
 
-`run()` records the task, the list of responses, and the aggregated answer (as `"Majority Voting Agent"`) in `agent.conversation`. That conversation is not cleared between calls, so a second `run()` or `batched_run()` returns the earlier tasks' messages too. Create a new `SelfConsistencyAgent`, or read only the last message, when you need one task's result on its own.
+Each `run()` starts a new conversation and records the task, the list of responses, and the aggregated answer (as `"Majority Voting Agent"`) in it. `run()` returns only that conversation, so every `run()` and every `batched_run()` result holds its own task alone. `agent.conversation` holds the latest run's conversation.
 
 ## Output Formats
 
