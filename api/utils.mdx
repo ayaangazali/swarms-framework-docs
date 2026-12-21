@@ -680,6 +680,22 @@ except NetworkConnectionError as e:
     # Handle retry logic
 ```
 
+### EmptyChoicesError
+
+Raised by `LiteLLM.run()` and `arun()` when the provider accepted the request but sent back no completion, so `response.choices` is an empty list. Content filtering and some provider error replies arrive this way, with a success status and nothing to read. The message names the model and repeats whatever the response carried in place of a completion, such as its `id` and Azure's `prompt_filter_results`.
+
+```python
+from swarms import EmptyChoicesError
+
+try:
+    response = llm.run(prompt)
+except EmptyChoicesError as e:
+    print(f"No completion: {e}")
+    # Rephrase the prompt or fall back to another model
+```
+
+A streaming call is unaffected: it returns its generator before this check, and a trailing usage chunk with no choices is still consumed normally.
+
 Other provider errors, such as authentication or bad-request failures, reach you as exceptions from the library swarms makes model calls through, RouteHub or litellm.
 
 `LiteLLMException` has been removed. Nothing in the framework raised it, so an `except LiteLLMException` handler never ran for a framework error.

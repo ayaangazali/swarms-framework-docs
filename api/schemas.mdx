@@ -241,6 +241,7 @@ Errors from outside this module that you may also see:
 | Exception | Module | Raised when |
 |---|---|---|
 | `NetworkConnectionError` | `swarms.utils` | `LiteLLM.run()` cannot reach the provider. See [Utilities](/api/utils#networkconnectionerror) |
+| `EmptyChoicesError` | `swarms.utils` | The provider answered `LiteLLM.run()` with no completion, so `response.choices` is empty. See [Utilities](/api/utils#emptychoiceserror) |
 | `BaseToolError` and subclasses | `swarms.tools.base_tool` | A standalone `BaseTool` fails. See [Tools](/api/tools#exceptions) |
 
 ```python
