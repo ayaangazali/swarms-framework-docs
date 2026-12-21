@@ -691,7 +691,6 @@ try:
     response = llm.run(prompt)
 except EmptyChoicesError as e:
     print(f"No completion: {e}")
-    # Rephrase the prompt or fall back to another model
 ```
 
 A streaming call is unaffected: it returns its generator before this check, and a trailing usage chunk with no choices is still consumed normally.
