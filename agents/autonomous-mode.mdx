@@ -147,7 +147,7 @@ These are the tools the loop adds. Relative paths in the file and search tools r
 | `check_sub_agent_status` | Reports each async task's status, retries and duration for a sub-agent | `agent_name` |
 | `cancel_sub_agent_tasks` | Cancels a sub-agent's pending or running tasks | `agent_name` |
 
-A sub-agent uses the parent's `model_name` and gets the parent's `tools`. It runs with `max_loops=5` when it has tools and `max_loops=1` when it does not, never `"auto"`, so sub-agents cannot start loops of their own. `print_on` and `verbose` follow the parent.
+A sub-agent uses the parent's `model_name`, `fallback_models`, `llm_base_url`, `llm_api_key` and `llm_args`, and gets the parent's `tools`. `llm_args` entries that belong to one agent are not passed on: its prompt, tool settings, `response_format`, `stop` and `usage_hook`. It runs with `max_loops=5` when it has tools and `max_loops=1` when it does not, never `"auto"`, so sub-agents cannot start loops of their own. `print_on` and `verbose` follow the parent.
 
 ### Tools added by other settings
 

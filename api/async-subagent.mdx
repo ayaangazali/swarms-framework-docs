@@ -334,7 +334,7 @@ root_id = registry.spawn(root, "Plan a research project", depth=0)
 
 An `Agent` running with `max_loops="auto"` delegates through the same registry. Its sub-agent tools work like this:
 
-- `create_sub_agent` builds each sub-agent with the parent's `model_name` and `tools`. A sub-agent with tools gets `max_loops=5` so it can call a tool and read the result; one without tools gets `max_loops=1`. The budget stays finite even when the parent runs with `max_loops="auto"`.
+- `create_sub_agent` builds each sub-agent with the parent's `model_name`, `fallback_models`, `llm_base_url`, `llm_api_key`, `llm_args` and `tools`. A sub-agent with tools gets `max_loops=5` so it can call a tool and read the result; one without tools gets `max_loops=1`. The budget stays finite even when the parent runs with `max_loops="auto"`.
 - `assign_task` spawns each assignment on a `SubagentRegistry` stored on the parent agent (created on first use with `max_depth=3`), with `fail_fast=False` and no retries. By default it waits for every task and returns one result or error per assignment.
 - `check_sub_agent_status` and `cancel_sub_agent_tasks` read and cancel tasks on that registry.
 

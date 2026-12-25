@@ -1545,7 +1545,7 @@ print(out)
 
 #### Sub-Agent Delegation
 
-The autonomous agent can create and manage sub-agents for parallel task execution. Each sub-agent gets the parent's model and the parent's `tools`. A sub-agent with tools runs with `max_loops=5` so it can call a tool and read the result; one without tools runs with `max_loops=1`. Sub-agents never run in autonomous mode, so they cannot recurse.
+The autonomous agent can create and manage sub-agents for parallel task execution. Each sub-agent gets the parent's model, `fallback_models`, `llm_base_url`, `llm_api_key`, `llm_args` and `tools`. A sub-agent with tools runs with `max_loops=5` so it can call a tool and read the result; one without tools runs with `max_loops=1`. Sub-agents never run in autonomous mode, so they cannot recurse.
 
 ```python
 from swarms import Agent
