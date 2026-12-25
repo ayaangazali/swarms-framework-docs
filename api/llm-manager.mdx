@@ -87,6 +87,8 @@ The core settings include:
 - `stop`, set to `[agent.stopping_token]` when the agent has a `stopping_token`, so the provider stops generating there. `llm_args` can override it.
 - `tool_choice`, sent with the tool list. It is `"auto"` unless `llm_args` has a `tool_choice` key.
 
+TLS certificates are verified on every model call. If your network uses its own certificate authority, pass the CA bundle with `llm_args={"ssl_verify": "/path/to/ca.pem"}`. `llm_args={"ssl_verify": False}` turns the check off, which lets anyone on the network path read your API key.
+
 MCP tool schemas come from the agent's [ToolManager](/api/tool-manager). With dynamic tool loading on, they are deferred into the tool catalog (`agent.tool_manager.defer_mcp_tools()`). Otherwise they are fetched with `agent.tool_manager.add_mcp_tools_to_memory()` and sent with every request.
 
 <ParamField path="*args" type="Any">
