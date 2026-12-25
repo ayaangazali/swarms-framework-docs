@@ -216,7 +216,7 @@ The compressor is checked for both `max_loops="auto"` and integer `max_loops` ru
 
 In autonomous runs it is checked before every model call in the subtask phase, but not during planning or the final summary. When it fires, the loop rebuilds its request as the summary plus the prompt for the subtask in progress, so the next request really is smaller. See [Autonomous Mode](/agents/autonomous-mode#context-compression-between-subtasks).
 
-With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The current run's task is copied into that turn ahead of the summary, so the agent keeps its instructions even when a large tool result fills the window.
+With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The current run's task is copied into that turn ahead of the summary, so the agent keeps its instructions even when a large tool result fills the window. In an interactive run, the newest message typed at the prompt is kept instead, and earlier ones are covered only by the summary.
 
 ### What compression does
 
