@@ -1313,7 +1313,7 @@ stateless_agent.run("Summarise the latest news.")
 
 #### Context Compression
 
-For long-running agents the conversation history can grow until it fills the context window. `context_compression=True` attaches a `ContextCompressor`. The default, `None`, turns it on only for `max_loops="auto"`; integer `max_loops` needs `context_compression=True`. The compressor summarises the conversation history with the agent's own model whenever token usage crosses 90% of `context_length`, and replaces the history with that summary. The system prompt and rules are kept. With `persistent_memory=True`, `MEMORY.md` is wiped and re-seeded at the same time, so it stops growing.
+For long-running agents the conversation history can grow until it fills the context window. `context_compression=True` attaches a `ContextCompressor`. The default, `None`, turns it on only for `max_loops="auto"`; integer `max_loops` needs `context_compression=True`. The compressor summarises the conversation history with the agent's own model whenever token usage crosses 90% of `context_length`, and replaces the history with that summary. The system prompt, the rules and the current run's task are kept; a task over a quarter of `context_length` keeps only its start and end. With `persistent_memory=True`, `MEMORY.md` is wiped and re-seeded at the same time, so it stops growing.
 
 The check runs at the start of every loop iteration. In autonomous mode it also runs between subtask iterations, and the loop rebuilds the request it sends around the summary, so the payload shrinks too. The summary call's tokens are counted in `agent.usage`.
 

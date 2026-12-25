@@ -219,8 +219,8 @@ Compression is on by default with `max_loops="auto"`: `context_compression` defa
 When the conversation reaches 90% of `context_length`, the compressor:
 
 1. Summarizes the conversation with one model call.
-2. Compacts `agent.short_memory` to the summary. With `persistent_memory=True`, it also archives and resets `MEMORY.md`.
-3. Rebuilds the request transcript as the summary plus the prompt for the subtask in progress.
+2. Compacts `agent.short_memory` to the run's task and the summary. With `persistent_memory=True`, it also archives and resets `MEMORY.md`.
+3. Rebuilds the request transcript as the task, the summary and the prompt for the subtask in progress.
 
 Compression does not run during planning or the final summary. Set `context_compression=False` to turn it off. See [Agent Memory](/agents/agent-memory) for the compressor's settings.
 

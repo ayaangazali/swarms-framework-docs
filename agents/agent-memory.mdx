@@ -216,7 +216,7 @@ The compressor is checked for both `max_loops="auto"` and integer `max_loops` ru
 
 In autonomous runs it is checked before every model call in the subtask phase, but not during planning or the final summary. When it fires, the loop rebuilds its request as the summary plus the prompt for the subtask in progress, so the next request really is smaller. See [Autonomous Mode](/agents/autonomous-mode#context-compression-between-subtasks).
 
-With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The task of the current run was added before the first check, so a compaction at the start of a run folds that task into the summary along with the rest of the history.
+With an integer `max_loops`, every loop iteration rebuilds its request from `agent.short_memory`, so after a compaction the next request is the system prompt plus the summary, which is stored as a `user` turn and is sent. The current run's task is copied into that turn ahead of the summary, so the agent keeps its instructions even when a large tool result fills the window.
 
 ### What compression does
 
@@ -227,7 +227,7 @@ When compression fires:
 3. The current `MEMORY.md` is copied to `archive/history_<timestamp>.md`, unless it holds only the header.
 4. The active `MEMORY.md` is deleted and recreated with a fresh header.
 5. `conversation_history` is rebuilt with the system prompt (when set) and rules (when given).
-6. The summary, prefixed with `[Compressed Memory Summary]`, is appended as one `user` message to both memory and `MEMORY.md`.
+6. The current run's task and the summary, prefixed with `[Compressed Memory Summary]`, are appended as one `user` message to both memory and `MEMORY.md`. A task over a quarter of `context_length` keeps only its start and end.
 
 After compaction, active memory is small again:
 
@@ -235,14 +235,14 @@ After compaction, active memory is small again:
 conversation_history:
   [0] System: <system_prompt>           # if set
   [1] Human: <rules>                    # if provided
-  [2] user: [Compressed Memory Summary] ...<summary>
+  [2] user: [Compressed Memory Summary] ...<task> ...<summary>
 
 MEMORY.md:
   # Agent Memory
   ...
   ## Interaction Log
   ### user — <timestamp>
-  [Compressed Memory Summary] ...<summary>
+  [Compressed Memory Summary] ...<task> ...<summary>
 
 archive/history_<previous-timestamp>.md:
   Full pre-compaction transcript
