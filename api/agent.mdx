@@ -1023,7 +1023,7 @@ Every run starts from the primary model again, so a fallback in one run does not
 
 - A fallback on the same provider uses the same key.
 - A fallback on another provider goes without it and reads its own environment variable, such as `ANTHROPIC_API_KEY`. The same holds when the provider of either model cannot be identified from its name, so give the name a prefix, such as `openai/my-model`.
-- With a custom endpoint, set by `llm_base_url` or by `base_url` or `api_base` in `llm_args`, every model is sent to that endpoint with the key.
+- With a custom endpoint, set by `llm_base_url` or by `base_url` or `api_base` in `llm_args`, every model is sent to that endpoint with the key. Tool summaries and history compression read only `llm_base_url`, so set the endpoint there if the agent uses either.
 
 The earlier helpers (`get_available_models`, `get_current_model`, `switch_to_next_model`, `reset_model_index`, `is_fallback_available`) were removed. Read `agent.fallback_models` and `agent.model_name` instead.
 
