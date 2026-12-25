@@ -163,7 +163,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="llm_api_key" type="str" default="None">
-  Override API key for the LLM provider. Falls back to environment variables when unset.
+  Override API key for the primary model's provider. Falls back to environment variables when unset. A fallback model on another provider does not get this key. See [Fallback models](#fallback-models).
 </ParamField>
 
 <ParamField path="fallback_model_name" type="str" default="None">
@@ -1018,6 +1018,12 @@ def get_llm_parameters() -> str
 Fallback is handled inside [`run`](#run) by one flat loop over `fallback_models`; there are no helper methods to call. For each model in order, `run` rebuilds the client if the model differs from the current one, then runs the task. Only an `AgentLLMError` (any failed model call, after the client's own `retry_attempts` retries) moves it to the next model, and the failed run's turns are dropped from the conversation first, so the next model starts from clean history. Any other error raises at once. When the last model fails, its `AgentLLMError` is raised.
 
 Every run starts from the primary model again, so a fallback in one run does not leave the agent switched. During a run, `agent.model_name` names the model in use. `fallback_model_name` is folded into `fallback_models` at construction.
+
+`llm_api_key`, or an `api_key` in `llm_args`, belongs to the primary model's provider:
+
+- A fallback on the same provider uses the same key.
+- A fallback on another provider goes without it and reads its own environment variable, such as `ANTHROPIC_API_KEY`. The same holds when the provider of either model cannot be identified from its name, so give the name a prefix, such as `openai/my-model`.
+- With a custom endpoint, set by `llm_base_url` or by `base_url` or `api_base` in `llm_args`, every model is sent to that endpoint with the key.
 
 The earlier helpers (`get_available_models`, `get_current_model`, `switch_to_next_model`, `reset_model_index`, `is_fallback_available`) were removed. Read `agent.fallback_models` and `agent.model_name` instead.
 

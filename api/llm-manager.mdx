@@ -82,7 +82,7 @@ The core settings include:
 
 - `temperature` from the agent. It defaults to `None`, and `LiteLLM` leaves it out of the request when unset, so models that reject any temperature value, such as some Claude models, work without extra configuration.
 - `usage_hook`, set to the agent's own usage counter. Token totals live on the agent, so they survive a rebuild after a fallback switch. See [Token usage](/agents/token-usage).
-- `base_url` and `api_key`, from the agent's `llm_base_url` and `llm_api_key`.
+- `base_url` and `api_key`, from the agent's `llm_base_url` and `llm_api_key`. A fallback model on another provider is built without the key, so it uses its own environment variable. See [Fallback models](/api/agent#fallback-models).
 - `retries`, from the agent's `retry_attempts`.
 - `stop`, set to `[agent.stopping_token]` when the agent has a `stopping_token`, so the provider stops generating there. `llm_args` can override it.
 - `tool_choice`, sent with the tool list. It is `"auto"` unless `llm_args` has a `tool_choice` key.
