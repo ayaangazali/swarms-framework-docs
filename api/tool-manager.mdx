@@ -87,7 +87,7 @@ Each loop of `Agent.run` with an integer `max_loops` sends one request, then han
     `parse_response` turns the raw reply into text or a list of tool-call dicts. The agent records it in `short_memory` as the assistant turn, with `Conversation.record_assistant()`.
   </Step>
   <Step title="Answer unreadable calls">
-    A call whose arguments are not valid JSON, for example because the reply was cut off, is not run. Its result is an error (`ERROR: <name> failed with JSONDecodeError: ...`), so the model can correct it on the next loop. The other calls in the reply still run. A call to an MCP tool whose arguments are valid JSON but not an object gets the same kind of result. A `handoff_task` call is not checked here.
+    A call whose arguments are not valid JSON, for example because the reply was cut off, is not run. Its result is an error (`ERROR: <name> failed with JSONDecodeError: ...`), so the model can correct it on the next loop. The other calls in the reply still run. A call to an MCP tool whose arguments are valid JSON but not an object gets the same kind of result. A `handoff_task` call is not checked here, and neither is a call the agent has no way to run, such as one to a schema passed only in `tools_list_dictionary`: that call is the agent's reply.
   </Step>
   <Step title="Run tool searches">
     When `agent.tool_loader` is set, `tool_search` calls run first. Each result is recorded and removed from the batch. If nothing else is left, the turn ends here.
@@ -361,7 +361,7 @@ Normalize a model reply to text or a list of tool-call dicts:
 | List of Pydantic models | A list of dicts |
 | Anything else | Unchanged |
 
-A tool call sent without arguments, or with an empty string, gets `"{}"`, so a tool that takes no arguments still runs.
+A tool call sent without arguments, or with an empty string or `null`, gets `"{}"`, so a tool that takes no arguments still runs.
 
 Raises `ValueError` if the reply cannot be normalized.
 
