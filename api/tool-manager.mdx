@@ -204,6 +204,14 @@ def setup_tools() -> BaseTool
 
 Build the tool executor as `agent.tool_struct` from `agent.tools`, then call `handle_tool_schema_ops` when `tool_schema` or `list_base_models` is set. Returns the executor.
 
+### without_reserved_names
+
+```python
+def without_reserved_names(tools: Optional[List[Any]]) -> List[Any]
+```
+
+Return `tools` without the ones whose name the autonomous loop keeps for itself: `create_plan`, `subtask_done`, `complete_task`, and `handoff_task` when `handoffs` is set. Takes callables or OpenAI schemas. Logs one warning per name for each agent. With an integer `max_loops` nothing is left out. The manager applies it to `agent.tools` and to MCP tool schemas before the model sees them.
+
 ### handle_tool_schema_ops
 
 ```python
