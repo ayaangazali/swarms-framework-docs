@@ -94,7 +94,7 @@ The think streak limit is an attribute, not a constructor parameter. `agent.max_
 
 These are the tools the loop adds. Relative paths in the file and search tools resolve against the agent's workspace, `agent.workspace.dir`, which is `$WORKSPACE_DIR/agents/{agent-name}-{id12}/`. When `WORKSPACE_DIR` is unset it defaults to `./agent_workspace`. Absolute paths are used as given.
 
-If one of your `tools` or MCP tools has the same name as a built-in tool, yours is the one the model sees and the one that runs. A `delete_file` of your own that asks for approval, for example, replaces the built-in `delete_file`. Three names are reserved for the loop: `create_plan`, `subtask_done` and `complete_task`. A tool of yours with one of these names is ignored and a warning is logged, so rename it.
+If one of your `tools` or MCP tools has the same name as a built-in tool, yours is the one the model sees and the one that runs. A `delete_file` of your own that asks for approval, for example, replaces the built-in `delete_file`. These names are reserved for the loop: `create_plan`, `subtask_done` and `complete_task` always, `handoff_task` when `handoffs` is set, and `tool_search` when `dynamic_tools=True`. A tool of yours with a reserved name is ignored and a warning is logged, so rename it.
 
 ### Control
 
