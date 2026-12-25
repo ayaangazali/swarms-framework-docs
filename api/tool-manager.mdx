@@ -210,7 +210,7 @@ Build the tool executor as `agent.tool_struct` from `agent.tools`, then call `ha
 def without_reserved_names(tools: Optional[List[Any]]) -> List[Any]
 ```
 
-Return `tools` without the ones whose name the autonomous loop keeps for itself: `create_plan`, `subtask_done`, `complete_task`, and `handoff_task` when `handoffs` is set. Takes callables or OpenAI schemas. Logs one warning per name for each agent. With an integer `max_loops` nothing is left out. The manager applies it to `agent.tools` and to MCP tool schemas before the model sees them.
+Return `tools` without the ones whose name the agent keeps for a built-in tool. `tool_search` is reserved when `dynamic_tools=True`. With `max_loops="auto"`, `create_plan`, `subtask_done` and `complete_task` are reserved too, and `handoff_task` when `handoffs` is set. Takes callables or OpenAI schemas. Logs one warning per name for each agent. The manager applies it to `agent.tools` and to MCP tool schemas before the model sees them.
 
 ### handle_tool_schema_ops
 
