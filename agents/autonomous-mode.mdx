@@ -301,7 +301,7 @@ You can also pass `streaming_callback` to `run()`, or set it on the agent.
 - Restrict `selected_tools` to what the task needs.
 - Set `tool_call_summary=False` to skip the extra summary call after each batch of your tools.
 - Set `context_length` to tighten output caps and compression.
-- Leave `working_dir` unset, or point it at a scratch folder, so the tools do not start in your project.
+- Point `working_dir` at a scratch folder outside your project. If you leave it unset, point `WORKSPACE_DIR` at one, because the default workspace is created under the folder you run from.
 - Read `agent.usage` after a run to see the provider's token counts for the agent's own model calls. Sub-agents track their own usage. See [Token Usage](/agents/token-usage).
 
 `stopping_condition` and `stopping_func` apply to integer `max_loops` only. The autonomous loop does not check them.
