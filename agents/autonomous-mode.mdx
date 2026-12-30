@@ -53,6 +53,8 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
     - its status changes to `completed` or `failed` some other way
     - it uses up `max_subtask_loops` iterations, in which case it is marked `failed` with the reason recorded
 
+    When a subtask fails and others depend on it, the model gets one chance to [replan around it](#when-a-subtask-fails) before they are skipped.
+
     When a built-in tool raises, the run continues. The error goes back to the model as that tool's result (`ERROR: ... failed with ...`) so it can correct itself on the next turn. A tool call whose arguments are not valid JSON gets the same kind of result and is not run. Calls to your own tools that fail are retried up to `tool_retry_attempts` times. When the subtask loop catches any other error, the run continues, and the loop adds what failed (`ERROR: the previous step failed with ...`) to the transcript it sends the model. An `AgentLLMError` from the model call is the exception: it ends the run, or moves it to the next entry in `fallback_models`.
 
     The model can call `create_plan` again at any point to revise the plan. Steps are merged by `step_id`. Finished steps keep their status and summary, pending steps are updated, and pending steps left out of the new list are dropped.
@@ -66,6 +68,29 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
   </Step>
 </Steps>
 
+## When a subtask fails
+
+Before the subtasks that depend on a failed one are skipped, the model gets one repair turn. It sees the failed subtask, the reason and the current plan, and can call `create_plan` with a revision. This happens whether the model reported the failure or the subtask ran out of `max_subtask_loops`.
+
+For example, a plan has `fetch` and then `report`, and `fetch` fails. The model can add a `use_cache` step and make `report` depend on it, so the run still produces the report.
+
+A revision is applied when it adds a step or frees a blocked subtask from its failed dependency. The failed subtask keeps its status and is not run again, so its replacement needs a new `step_id`. Pending subtasks left out of the revision are dropped, and a subtask that still depends on the failed one is skipped.
+
+The plan stays as it was, and the dependent subtasks are skipped, when:
+
+- the model does not call `create_plan`, or the call fails
+- the revision adds no step and frees no blocked subtask
+- a step in the revision has no text `step_id`, or waits on a dependency that can never complete, such as an unknown step or a cycle
+
+Repair turns are bounded:
+
+- Each failed subtask gets at most one, and a step added by a repair gets none.
+- Each one makes one model call and counts as one of the `max_subtask_iterations`. The turn is not used when no iteration would be left to run the new plan.
+- There is none when no pending subtask depends on the failed one.
+- Only `create_plan` runs in it. The model is told that any other tool call was not run.
+
+There is no setting to turn repair turns off.
+
 ## Iteration budgets
 
 Three constructor parameters bound the loop. Each must be at least `1`, or `Agent()` raises `ValueError`.
@@ -75,11 +100,11 @@ Three constructor parameters bound the loop. Each must be at least `1`, or `Agen
 </ParamField>
 
 <ParamField path="max_subtask_iterations" type="int" default="100">
-  Ceiling on how many subtasks the execution phase runs across the whole run. Each pass of the outer loop runs one subtask. Once that many have run, execution stops and the run moves to the final summary. It matters most when the model keeps adding steps by revising the plan.
+  Ceiling on how many subtasks the execution phase runs across the whole run. Each pass of the outer loop runs one subtask or one [repair turn](#when-a-subtask-fails). Once that many passes have run, execution stops and the run moves to the final summary. It matters most when the model keeps adding steps by revising the plan.
 </ParamField>
 
 <ParamField path="max_subtask_loops" type="int" default="20">
-  Ceiling on model calls spent inside any one subtask. A subtask that reaches it is marked `failed`, and subtasks that depend on it are skipped.
+  Ceiling on model calls spent inside any one subtask. A subtask that reaches it is marked `failed`, and subtasks that depend on it are skipped unless the model replans around it.
 </ParamField>
 
 Worst case, a run makes `max_planning_attempts + max_subtask_iterations × max_subtask_loops + 1` model calls. With the defaults that is 5 + 2,000 + 1. Extra calls on top of that come from:

@@ -1464,7 +1464,7 @@ See the [A2A quickstart](/examples/a2a-quickstart#6-hand-tasks-off-to-a-remote-a
 
 ### Autonomous Mode
 
-When `max_loops="auto"` is set, `run()` hands the task to the autonomous loop (`agent.autonomous_loop`). The agent creates a structured plan with subtasks, executes them in dependency order, and generates a comprehensive summary. `run_stream` and `arun_stream` take the same path, and `interactive` has no effect here. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
+When `max_loops="auto"` is set, `run()` hands the task to the autonomous loop (`agent.autonomous_loop`). The agent creates a structured plan with subtasks, executes them in dependency order, and generates a comprehensive summary. When a subtask that others depend on fails, the model gets [one turn to replan around it](/agents/autonomous-mode#when-a-subtask-fails) before the others are skipped. `run_stream` and `arun_stream` take the same path, and `interactive` has no effect here. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
 
 Three constructor parameters bound the cost of a run:
 
