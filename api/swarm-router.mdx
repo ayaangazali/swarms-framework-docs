@@ -92,7 +92,7 @@ SwarmRouter(
 ### Core parameters
 
 <ParamField path="id" type="Optional[str]" default="None">
-  Unique identifier for the router instance. When left as `None`, resolves to `generate_id("swarm-router")`. Used for autosave directory naming and telemetry.
+  Unique identifier for the router instance. When left as `None`, resolves to `generate_id("swarm-router")`. Used for telemetry, and saved as `swarm_id` in the autosaved `state.json` and `metadata.json`.
 </ParamField>
 
 <ParamField path="name" type="str" default="swarm-router">
