@@ -239,7 +239,7 @@ The marker tells the model how much it is missing so it can narrow the search. `
 
 ## Context compression between subtasks
 
-Compression is on by default with `max_loops="auto"`: `context_compression` defaults to `None`, which turns it on for autonomous runs. The loop checks the agent's `ContextCompressor` at the top of every subtask iteration. That is the one point where every tool call has been answered, so the transcript can be replaced safely.
+Compression is on by default with `max_loops="auto"`: `context_compression` defaults to `None`, which turns it on for autonomous runs. The loop checks the agent's `ContextCompressor` at the top of every subtask iteration and before a repair turn. Those are the points where every tool call has been answered, so the transcript can be replaced safely.
 
 When the conversation reaches 90% of `context_length`, the compressor:
 
@@ -257,7 +257,7 @@ The prompt carries a `Time:` line with the current date and time. It is built wh
 
 ## Streaming
 
-`run_stream()` goes through `run()` and `arun_stream()` through `arun()`, so an agent with `max_loops="auto"` enters the autonomous loop when streamed. You receive the text tokens of every model call in the loop: planning, each subtask iteration and the summary.
+`run_stream()` goes through `run()` and `arun_stream()` through `arun()`, so an agent with `max_loops="auto"` enters the autonomous loop when streamed. You receive the text tokens of every model call in the loop: planning, each subtask iteration, repair turns and the summary.
 
 ```python
 from swarms import Agent
@@ -289,7 +289,7 @@ You can also pass `streaming_callback` to `run()`, or set it on the agent.
 
 ## Keep a run bounded
 
-- Lower the budgets. `max_subtask_loops` caps the cost of one stuck subtask. `max_subtask_iterations` caps the iterations of all subtasks together.
+- Lower the budgets. `max_subtask_loops` caps the cost of one stuck subtask. `max_subtask_iterations` caps the iterations of all subtasks and repair turns together.
 - Ask for a small plan in the task itself, for example "Keep the plan to three subtasks."
 - Restrict `selected_tools` to what the task needs.
 - Set `tool_call_summary=False` to skip the extra summary call after each batch of your tools.
