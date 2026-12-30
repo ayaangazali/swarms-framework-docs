@@ -444,7 +444,7 @@ print(result)
 When `autosave=True`, the directory is created at construction and the conversation history is saved at the end of every `run()`, including a failed one:
 `$WORKSPACE_DIR/swarms/HierarchicalSwarm/{swarm-name}-{timestamp}/conversation_history.json`
 
-`WORKSPACE_DIR` defaults to `./agent_workspace`. Each run overwrites the same file.
+`WORKSPACE_DIR` defaults to `./agent_workspace`. Each run overwrites the same file. Another swarm with the same name never does: if it is built in the same second, its directory name ends in a short UUID.
 
 This enables:
 - Post-execution analysis

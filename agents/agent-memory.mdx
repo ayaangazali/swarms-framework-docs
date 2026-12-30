@@ -407,7 +407,7 @@ This stops future writes but does not retroactively delete `MEMORY.md`. Neither 
 | Multi-agent autosave: `conversation_history.json`, `config.json` | `$WORKSPACE_DIR/swarms/{ClassName}/{name}-{timestamp}/` | `autosave=True` on structures such as `SequentialWorkflow`, `ConcurrentWorkflow` and `SwarmRouter` |
 | MCP OAuth tokens | `~/.swarms/mcp_auth/` | An MCP server's OAuth flow |
 
-`WORKSPACE_DIR` defaults to `./agent_workspace` when it is not set. The working folder's name is the lowercased, hyphenated `agent_name` plus the last 12 characters of the agent's `id`, which is new for every instance unless you pass `id`. Folders are created on first use, and constructing an `Agent` or a `Conversation` creates nothing under `~/.swarms`.
+`WORKSPACE_DIR` defaults to `./agent_workspace` when it is not set. The working folder's name is the lowercased, hyphenated `agent_name` plus the last 12 characters of the agent's `id`, which is new for every instance unless you pass `id`. A multi-agent autosave folder also gets a short UUID after the timestamp when another swarm already has that name, so two swarms never share one. Folders are created on first use, and constructing an `Agent` or a `Conversation` creates nothing under `~/.swarms`.
 
 ## External knowledge
 

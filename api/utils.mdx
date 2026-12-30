@@ -625,7 +625,7 @@ When the call goes through an `Agent`, a model that still fails after `retry_att
 
 ### WorkspaceManager
 
-Creates a swarm's autosave directory once and writes to it on demand. The directory is `{WORKSPACE_DIR}/swarms/{ClassName}/{name}-{stamp}`, created eagerly so `dir` is usable straight after construction.
+Creates a swarm's autosave directory once and writes to it on demand. The directory is `{WORKSPACE_DIR}/swarms/{ClassName}/{name}-{stamp}`, created eagerly so `dir` is usable straight after construction. Every swarm gets its own directory: when another swarm with the same name was built in the same second, a short UUID is added, as in `{name}-{stamp}-3f9c1a7be024`. Read the path from `dir` instead of building it yourself.
 
 ```python
 from swarms import WorkspaceManager
