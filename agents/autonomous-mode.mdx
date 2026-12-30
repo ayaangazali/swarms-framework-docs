@@ -57,12 +57,12 @@ Every call to `run()` starts a fresh loop. The plan, subtask statuses and think 
 
     The model can call `create_plan` again at any point to revise the plan. Steps are merged by `step_id`. Finished steps keep their status and summary, pending steps are updated, and pending steps left out of the new list are dropped.
 
-    Execution ends when every subtask is `completed`, `failed` or `skipped`, when no subtask can run, or once `max_subtask_iterations` subtasks have run. A successful `complete_task` call during execution ends it at once and moves to the summary.
+    Execution ends when every subtask is `completed`, `failed` or `skipped`, when no subtask can run, once `max_subtask_iterations` subtasks have run, or once the [token budget](#token-budget) is used up. A successful `complete_task` call during execution ends it at once and moves to the summary.
   </Step>
   <Step title="Final summary">
     The agent makes one more model call with a summary prompt that asks for `complete_task`. If the model calls it, a "Task Completion Summary" with a breakdown of every subtask is recorded. If not, the agent assembles a "Task Execution Summary" from the subtask statuses and the model's reply.
 
-    Both paths return the conversation shaped by `output_type`.
+    Both summaries have a `Tokens Used:` line for the run. Both paths return the conversation shaped by `output_type`.
   </Step>
 </Steps>
 
@@ -89,6 +89,36 @@ Worst case, a run makes `max_planning_attempts + max_subtask_iterations × max_s
 - sub-agents, which run on their own budgets
 
 The think streak limit is an attribute, not a constructor parameter. `agent.max_consecutive_thinks` defaults to `2`. When the model calls `think` that many times in a row, the loop adds a message telling it to act, then resets the count.
+
+## Token budget
+
+<ParamField path="max_run_tokens" type="Optional[int]" default="None">
+  Token budget for one run. `None` means no limit. It must be at least `1` and needs `max_loops="auto"`, otherwise `Agent()` raises `ValueError`.
+</ParamField>
+
+```python
+from swarms import Agent
+
+agent = Agent(
+    agent_name="Budgeted-Researcher",
+    model_name="gpt-5.4",
+    max_loops="auto",
+    max_run_tokens=50_000,
+    output_type="final",
+)
+```
+
+The loop checks the budget before every planning call and every subtask step. Once it is used up, the run goes to the final summary, which says so. Unfinished subtasks stay `pending`.
+
+```text
+Tokens Used: 51240 (budget exhausted: max_run_tokens=50000, the run stopped early)
+```
+
+- **It covers everything the run spends:** planning, subtask steps, tool summaries, context compression, sub-agents and `handoffs`, at any depth. `agent.usage` leaves out sub-agents and handoffs, so `Tokens Used` can be higher.
+- **Each run starts from zero.** All `fallback_models` attempts of one run share its budget.
+- **A run ends somewhat over the budget.** The step in progress finishes, and the summary is one more model call. Sub-agents working in the background are not stopped.
+- **It needs reported usage.** When the model reports no token usage, the budget cannot stop the run. The loop logs a warning, the summary says `not reported by the model`, and the iteration budgets still apply.
+- **It counts tokens, not money.**
 
 ## Built-in tools
 
@@ -265,6 +295,7 @@ You can also pass `streaming_callback` to `run()`, or set it on the agent.
 ## Keep a run bounded
 
 - Lower the budgets. `max_subtask_loops` caps the cost of one stuck subtask. `max_subtask_iterations` caps how many subtasks run.
+- Set `max_run_tokens` to cap the tokens a run can use. See [Token budget](#token-budget).
 - Ask for a small plan in the task itself, for example "Keep the plan to three subtasks."
 - Restrict `selected_tools` to what the task needs.
 - Set `tool_call_summary=False` to skip the extra summary call after each batch of your tools.

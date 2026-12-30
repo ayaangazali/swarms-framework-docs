@@ -448,6 +448,10 @@ Each collaborator is independently documented. Reach for it directly when you wa
   </Note>
 </ParamField>
 
+<ParamField path="max_run_tokens" type="Optional[int]" default="None">
+  Autonomous mode only. Token budget for one run, sub-agents and `handoffs` included. It is checked before every planning call and every subtask step. Once it is used up, the agent moves to the final summary, so a run ends somewhat over the budget. A model that reports no token usage is not limited. `None` means no limit. A value below 1, or an integer `max_loops`, raises `ValueError` during construction.
+</ParamField>
+
 <ParamField path="dynamic_tools" type="bool" default="False">
   Defer tool schemas behind a `tool_search` tool instead of sending them all on every request. Off by default; opt in with `True`. See [Dynamic Tool Loading](#dynamic-tool-loading) below.
 </ParamField>
@@ -1466,15 +1470,16 @@ See the [A2A quickstart](/examples/a2a-quickstart#6-hand-tasks-off-to-a-remote-a
 
 When `max_loops="auto"` is set, `run()` hands the task to the autonomous loop (`agent.autonomous_loop`). The agent creates a structured plan with subtasks, executes them in dependency order, and generates a comprehensive summary. `run_stream` and `arun_stream` take the same path, and `interactive` has no effect here. See the [Autonomous mode guide](/agents/autonomous-mode) for a walkthrough.
 
-Three constructor parameters bound the cost of a run:
+Four constructor parameters bound the cost of a run:
 
 | Parameter | Default | Bounds |
 |---|---|---|
 | `max_planning_attempts` | `5` | Requests for a plan before the run fails |
 | `max_subtask_iterations` | `100` | Passes of the execution phase across the whole run; when reached, the loop skips to the summary |
 | `max_subtask_loops` | `20` | Iterations inside one subtask; a subtask that runs out is marked failed |
+| `max_run_tokens` | `None` | Tokens for the whole run, sub-agents and handoffs included; when used up, the loop skips to the summary |
 
-When every subtask is done, the agent asks the model for a final summary through `complete_task`. If the model does not call it, the agent writes a summary itself from the subtask results. Either way the result is shaped by `output_type`, so `output_type="final"` returns that summary message rather than a different type depending on the path.
+When every subtask is done, the agent asks the model for a final summary through `complete_task`. If the model does not call it, the agent writes a summary itself from the subtask results. Both have a `Tokens Used:` line for the run. Either way the result is shaped by `output_type`, so `output_type="final"` returns that summary message rather than a different type depending on the path.
 
 When `context_compression` is on, the `ContextCompressor` also runs between subtask iterations. After a compression, the request sent to the model is rebuilt from the summary plus the current subtask prompt.
 

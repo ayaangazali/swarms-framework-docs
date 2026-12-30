@@ -98,6 +98,10 @@ print(this_run)
   Read `agent.usage`, not `agent.llm.usage`. The model client keeps its own counter, but the agent replaces the client when it switches to a fallback model or loads tools on demand, and the new client starts from zero.
 </Tip>
 
+### Cap an autonomous run
+
+With `max_loops="auto"`, set `max_run_tokens` to stop a run once it has used that many tokens. The final summary has a `Tokens Used:` line for the run, with or without a budget. Unlike `agent.usage`, that total includes sub-agents and `handoffs`. See [Token budget](/agents/autonomous-mode#token-budget).
+
 ### Estimate cost
 
 Multiply by your provider's rates. Cached input is usually billed at a lower rate, so price it separately:
