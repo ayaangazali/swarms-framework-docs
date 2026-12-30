@@ -92,7 +92,39 @@ The think streak limit is an attribute, not a constructor parameter. `agent.max_
 
 ## Built-in tools
 
-These are the tools the loop adds. Relative paths in the file and search tools resolve against the agent's workspace, `agent.workspace.dir`, which is `$WORKSPACE_DIR/agents/{agent-name}-{id12}/`. When `WORKSPACE_DIR` is unset it defaults to `./agent_workspace`. Absolute paths are used as given.
+These are the tools the loop adds. The file tools, the search tools and `run_bash` all work in one folder, the agent's [working directory](#working-directory). Relative paths resolve against it, and absolute paths are used as given.
+
+### Working directory
+
+<ParamField path="working_dir" type="Optional[str]" default="None">
+  An existing folder where `run_bash` runs and where the file and search tools resolve relative paths. A relative value is resolved once, when the agent is built. A value that is not an existing folder raises `NotADirectoryError`. `~` is not expanded.
+</ParamField>
+
+| `working_dir` | Where the tools work |
+| --- | --- |
+| `None` (default) | The agent's workspace, `agent.workspace.dir`, which is `$WORKSPACE_DIR/agents/{agent-name}-{id12}/`. When `WORKSPACE_DIR` is unset it defaults to `./agent_workspace` |
+| `"."` | The folder the Python process runs in |
+| Any existing folder | That folder |
+
+Set it when the agent should work on files you already have:
+
+```python
+from swarms import Agent
+
+agent = Agent(
+    agent_name="Repo-Helper",
+    model_name="gpt-5.4",
+    max_loops="auto",
+    working_dir="./my_project",
+    selected_tools="all",
+)
+```
+
+Files the framework writes itself, such as saved state, `config.json` and `MEMORY.md`, stay in the workspace.
+
+<Warning>
+  `working_dir` is not a sandbox. Absolute paths and `..` still reach outside it, and the file tools can overwrite and delete what is in it.
+</Warning>
 
 ### Control
 
@@ -111,7 +143,7 @@ These are the tools the loop adds. Relative paths in the file and search tools r
 | `create_file` | Creates a file and any missing parent folders. Refuses to overwrite an existing file | `file_path`, `content` |
 | `update_file` | Replaces or appends to an existing file. Refuses a file that does not exist | `file_path`, `content`, `mode` (`replace` or `append`) |
 | `read_file` | Returns a file's contents, capped by the [output budget](#output-caps) | `file_path` |
-| `list_directory` | Lists a folder's entries with type and size. Empty path lists the workspace root | `directory_path` |
+| `list_directory` | Lists a folder's entries with type and size. Empty path lists the working directory | `directory_path` |
 | `delete_file` | Deletes one file. Refuses directories | `file_path` |
 
 ### Search
@@ -119,7 +151,7 @@ These are the tools the loop adds. Relative paths in the file and search tools r
 | Tool | What it does | Arguments |
 | --- | --- | --- |
 | `grep` | Runs `grep` on a file or folder, without a shell, with a 30-second timeout. Output is capped | `pattern`, `path`, `recursive`, `case_insensitive`, `include_line_numbers`, `file_pattern`, `context_lines` |
-| `glob` | Finds files whose names match a pattern, recursively. Returns each match joined onto `path` (relative to the workspace when `path` is relative, absolute when it is absolute), newest first, so a result can go straight into `read_file`. Output is capped | `pattern`, `path` |
+| `glob` | Finds files whose names match a pattern, recursively. Returns each match joined onto `path` (relative to the working directory when `path` is relative, absolute when it is absolute), newest first, so a result can go straight into `read_file`. Output is capped | `pattern`, `path` |
 
 ### Shell
 
@@ -129,7 +161,7 @@ These are the tools the loop adds. Relative paths in the file and search tools r
 
 `run_bash` is off by default. Turn it on with `selected_tools="all"` or by naming `"run_bash"` in the list (see [Choose tools with selected_tools](#choose-tools-with-selected-tools)).
 
-`run_bash` runs in the Python process's current working directory, not the agent workspace. Before running, it checks each command:
+`run_bash` runs in the agent's [working directory](#working-directory), so it sees the files the agent wrote. To run commands in your project, set `working_dir`. Before running, it checks each command:
 
 - Commands longer than 512 characters are refused. When the command contains a heredoc or a redirect, the refusal tells the model to write the content with `create_file` or `update_file` instead.
 - Commands that match a blocklist are refused. The blocklist covers recursive `rm`, piping into a shell or interpreter, raw disk writes (including `> /dev/null`), `sudo` and other privilege changes, shutdown and reboot, reading `/etc/passwd`-style files, `curl -d` and similar exfiltration, `printenv`, and redirects into system folders such as `/etc` and `/usr`.
@@ -269,7 +301,7 @@ You can also pass `streaming_callback` to `run()`, or set it on the agent.
 - Restrict `selected_tools` to what the task needs.
 - Set `tool_call_summary=False` to skip the extra summary call after each batch of your tools.
 - Set `context_length` to tighten output caps and compression.
-- Point `WORKSPACE_DIR` at a scratch folder, and run `run_bash` tasks from a disposable working directory.
+- Leave `working_dir` unset, or point it at a scratch folder, so the tools do not start in your project.
 - Read `agent.usage` after a run to see the provider's token counts for the agent's own model calls. Sub-agents track their own usage. See [Token Usage](/agents/token-usage).
 
 `stopping_condition` and `stopping_func` apply to integer `max_loops` only. The autonomous loop does not check them.

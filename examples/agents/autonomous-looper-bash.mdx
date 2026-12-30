@@ -25,6 +25,7 @@ agent = Agent(
     model_name="anthropic/claude-sonnet-4-6",
     max_loops="auto",
     dynamic_context_window=True,
+    working_dir=".",
     selected_tools=[
         "create_plan",
         "subtask_done",
@@ -55,7 +56,7 @@ print(result)
 | `command`           | string  | The bash/shell command to run (e.g. `ls -la`, `python script.py`). |
 | `timeout_seconds`  | integer | (Optional) Max seconds to wait; default is 60. |
 
-Commands run in the Python process's current working directory, not the agent workspace. The tool returns the exit code, stdout and stderr. Long-running commands should use a higher `timeout_seconds` or be avoided.
+Commands run in the agent's [working directory](/agents/autonomous-mode#working-directory), the same folder the file tools use. That is the agent's workspace by default. The example above passes `working_dir="."` to use the folder the Python process runs in. The tool returns the exit code, stdout and stderr. Long-running commands should use a higher `timeout_seconds` or be avoided.
 
 ## Limits and safety checks
 
