@@ -120,7 +120,7 @@ agent = Agent(
 )
 ```
 
-Files the framework writes itself, such as saved state, `config.json` and `MEMORY.md`, stay in the workspace.
+Files the framework writes itself, such as saved state, `config.json` and `MEMORY.md`, stay under `WORKSPACE_DIR`.
 
 <Warning>
   `working_dir` is not a sandbox. Absolute paths and `..` still reach outside it, and the file tools can overwrite and delete what is in it.
