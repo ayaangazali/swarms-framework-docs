@@ -216,6 +216,7 @@ For agents that need to run shell commands (e.g. scripts, CLI tools, git):
 terminal_agent = Agent(
     agent_name="Terminal-Agent",
     max_loops="auto",
+    working_dir=".",
     selected_tools=[
         "create_plan",
         "subtask_done",
