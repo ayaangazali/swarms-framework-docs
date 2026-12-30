@@ -449,7 +449,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="max_run_tokens" type="Optional[int]" default="None">
-  Autonomous mode only. Token budget for one run, sub-agents and `handoffs` included. It is checked before every planning call and every subtask step. Once it is used up, the agent moves to the final summary, so a run ends somewhat over the budget. A model that reports no token usage is not limited. `None` means no limit. A value below 1, or an integer `max_loops`, raises `ValueError` during construction.
+  Autonomous mode only. Token budget for one run, including sub-agents and `handoffs` that run in the same process. It is checked before every planning call and every subtask step. Once it is used up, the agent moves to the final summary, so a run ends somewhat over the budget. A model that reports no token usage is not limited. `None` means no limit. A value below 1, or an integer `max_loops`, raises `ValueError` during construction.
 </ParamField>
 
 <ParamField path="dynamic_tools" type="bool" default="False">
@@ -1477,7 +1477,7 @@ Four constructor parameters bound the cost of a run:
 | `max_planning_attempts` | `5` | Requests for a plan before the run fails |
 | `max_subtask_iterations` | `100` | Passes of the execution phase across the whole run; when reached, the loop skips to the summary |
 | `max_subtask_loops` | `20` | Iterations inside one subtask; a subtask that runs out is marked failed |
-| `max_run_tokens` | `None` | Tokens for the whole run, sub-agents and handoffs included; when used up, the loop skips to the summary |
+| `max_run_tokens` | `None` | Tokens for the whole run, including sub-agents and handoffs in the same process; when used up, the loop skips to the summary |
 
 When every subtask is done, the agent asks the model for a final summary through `complete_task`. If the model does not call it, the agent writes a summary itself from the subtask results. Both have a `Tokens Used:` line for the run. Either way the result is shaped by `output_type`, so `output_type="final"` returns that summary message rather than a different type depending on the path.
 

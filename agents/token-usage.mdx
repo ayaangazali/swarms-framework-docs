@@ -100,7 +100,7 @@ print(this_run)
 
 ### Cap an autonomous run
 
-With `max_loops="auto"`, set `max_run_tokens` to stop a run once it has used that many tokens. The final summary has a `Tokens Used:` line for the run, with or without a budget. Unlike `agent.usage`, that total includes sub-agents and `handoffs`. See [Token budget](/agents/autonomous-mode#token-budget).
+With `max_loops="auto"`, set `max_run_tokens` to stop a run once it has used that many tokens. The final summary has a `Tokens Used:` line for the run, with or without a budget. Unlike `agent.usage`, that total includes sub-agents and `handoffs` that run in the same process. See [Token budget](/agents/autonomous-mode#token-budget).
 
 ### Estimate cost
 
