@@ -437,7 +437,7 @@ Each collaborator is independently documented. Reach for it directly when you wa
 </ParamField>
 
 <ParamField path="max_subtask_iterations" type="int" default="100">
-  Autonomous mode only. Ceiling on passes of the execution phase across the whole run. Each pass picks the next runnable subtask and works it for up to `max_subtask_loops` iterations. When the ceiling is reached, execution stops and the agent moves to the final summary.
+  Autonomous mode only. Ceiling on iterations of the execution phase across the whole run, counted over all subtasks. Each iteration is one model call. When the ceiling is reached, execution stops and the agent moves to the final summary.
 </ParamField>
 
 <ParamField path="max_subtask_loops" type="int" default="20">
@@ -1471,7 +1471,7 @@ Three constructor parameters bound the cost of a run:
 | Parameter | Default | Bounds |
 |---|---|---|
 | `max_planning_attempts` | `5` | Requests for a plan before the run fails |
-| `max_subtask_iterations` | `100` | Passes of the execution phase across the whole run; when reached, the loop skips to the summary |
+| `max_subtask_iterations` | `100` | Iterations of all subtasks together, one model call each; when reached, the loop skips to the summary |
 | `max_subtask_loops` | `20` | Iterations inside one subtask; a subtask that runs out is marked failed |
 
 When every subtask is done, the agent asks the model for a final summary through `complete_task`. If the model does not call it, the agent writes a summary itself from the subtask results. Either way the result is shaped by `output_type`, so `output_type="final"` returns that summary message rather than a different type depending on the path.

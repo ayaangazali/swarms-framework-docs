@@ -80,7 +80,7 @@ The plan stays as it was, and the dependent subtasks are skipped, when:
 
 - the model does not call `create_plan`, or the call fails
 - the revision adds no step and frees no blocked subtask
-- a step in the revision has no text `step_id`, or waits on a dependency that can never complete, such as an unknown step or a cycle
+- a step in the revision has no text `step_id`, depends on a step that is not in the revised plan, or is part of a dependency cycle
 
 Repair turns are bounded:
 
@@ -100,14 +100,14 @@ Three constructor parameters bound the loop. Each must be at least `1`, or `Agen
 </ParamField>
 
 <ParamField path="max_subtask_iterations" type="int" default="100">
-  Ceiling on how many subtasks the execution phase runs across the whole run. Each pass of the outer loop runs one subtask or one [repair turn](#when-a-subtask-fails). Once that many passes have run, execution stops and the run moves to the final summary. It matters most when the model keeps adding steps by revising the plan.
+  Ceiling on model calls in the execution phase, across the whole run. Every iteration inside a subtask and every [repair turn](#when-a-subtask-fails) uses one. Once they are used up, execution stops and the run moves to the final summary. It matters most when the plan is long or the model keeps adding steps.
 </ParamField>
 
 <ParamField path="max_subtask_loops" type="int" default="20">
   Ceiling on model calls spent inside any one subtask. A subtask that reaches it is marked `failed`, and subtasks that depend on it are skipped unless the model replans around it.
 </ParamField>
 
-Worst case, a run makes `max_planning_attempts + max_subtask_iterations × max_subtask_loops + 1` model calls. With the defaults that is 5 + 2,000 + 1. Extra calls on top of that come from:
+Worst case, a run makes `max_planning_attempts + max_subtask_iterations + 1` model calls. With the defaults that is 5 + 100 + 1. Extra calls on top of that come from:
 
 - `tool_call_summary=True` (off by default), which summarizes each batch of your own tool results with a separate model call
 - the context compressor, which makes one summarizer call each time it fires
@@ -289,7 +289,7 @@ You can also pass `streaming_callback` to `run()`, or set it on the agent.
 
 ## Keep a run bounded
 
-- Lower the budgets. `max_subtask_loops` caps the cost of one stuck subtask. `max_subtask_iterations` caps how many subtasks run.
+- Lower the budgets. `max_subtask_loops` caps the cost of one stuck subtask. `max_subtask_iterations` caps the iterations of all subtasks together.
 - Ask for a small plan in the task itself, for example "Keep the plan to three subtasks."
 - Restrict `selected_tools` to what the task needs.
 - Set `tool_call_summary=False` to skip the extra summary call after each batch of your tools.
@@ -326,7 +326,7 @@ agent = Agent(
     tools=[get_exchange_rate],
     selected_tools=["create_plan", "subtask_done", "complete_task", "create_file"],
     max_planning_attempts=2,
-    max_subtask_iterations=5,
+    max_subtask_iterations=12,
     max_subtask_loops=4,
     context_length=64000,
     tool_call_summary=False,
