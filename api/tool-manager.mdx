@@ -442,7 +442,7 @@ def complete_task_tool(
 ) -> str
 ```
 
-Build a `Task Completion Summary` with the task id, status, summary, optional results and lessons, and a breakdown of every subtask in `agent.autonomous_subtasks`. The text is added to memory under the agent's name and returned. With `verbose=True`, subtasks that are not completed or failed are logged as a warning.
+Build a `Task Completion Summary` with the task id, status, summary, optional results and lessons, a breakdown of every subtask in `agent.autonomous_subtasks`, and the run's `Tokens Used:` line. The text is added to memory under the agent's name and returned. With `verbose=True`, subtasks that are not completed or failed are logged as a warning.
 
 ### handle_complete_task
 
